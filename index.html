@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌸 Maii Emad 🌸</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary-pink: #FFB6C1; 
+      --accent-peach: #FFDAB9; 
+      --soft-white: #FFFAFA; 
+      --text-color: #5D4037; 
+      --btn-bg: rgba(255, 255, 255, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+      background-attachment: fixed;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      perspective: 1000px;
+    }
+
+    /* كانفاس الخلفية الخارجية بالكامل ملء الشاشة وتناسب الكمبيوتر والموبايل */
+    #canvas-objects {
+      position: fixed;
+      top: 0; 
+      left: 0; 
+      width: 100vw; 
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .nexus-box-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 90%;
+      max-width: 400px;
+      margin: 20px 0;
+      padding: 5px;
+      border-radius: 40px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.4);
+      box-shadow: 0 15px 35px rgba(255, 182, 193, 0.3);
+      transition: transform 0.1s ease-out, box-shadow 0.3s ease;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .nexus-box-wrapper::before {
+      content: '';
+      position: absolute;
+      top: -50%; left: -50%; width: 200%; height: 200%;
+      background: conic-gradient(
+        transparent, 
+        var(--primary-pink), 
+        transparent, 
+        var(--soft-white), 
+        transparent
+      );
+      animation: rotateBorder 10s linear infinite;
+      z-index: -1;
+    }
+
+    @keyframes rotateBorder {
+      100% { transform: rotate(360deg); }
+    }
+
+    .nexus-panel {
+      position: relative; 
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border-radius: 35px;
+      padding: 35px 20px;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transform: translateZ(20px);
+      overflow: hidden; 
+    }
+
+    /* كانفاس التساقط الخاص بداخل مربع البيانات */
+    #canvas-inner-particles {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0; 
+      pointer-events: none;
+    }
+
+    .avatar-wrapper, h2, .sub-title, .cyber-btn {
+      position: relative;
+      z-index: 2;
+    }
+
+    .avatar-wrapper {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 20px;
+      transform: translateZ(40px);
+      position: relative;
+      border-radius: 50%;
+      overflow: hidden;
+    }
+
+    .avatar-wrapper::before {
+      content: '';
+      position: absolute;
+      top: -10px; left: -10px; right: -10px; bottom: -10px;
+      background: radial-gradient(circle, rgba(255,182,193,0.8) 0%, rgba(255,255,255,0) 70%);
+      border-radius: 50%;
+      z-index: -1;
+      animation: pulseGlow 4s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); opacity: 0.5; }
+      50% { transform: scale(1.1); opacity: 1; }
+    }
+
+    /* تأثير لمعة تعدي على الصورة كل 5 ثوانٍ */
+    .avatar-wrapper::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -150%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.6),
+        transparent
+      );
+      transform: skewX(-20deg);
+      animation: imageShine 5s infinite ease-in-out;
+      z-index: 3;
+    }
+
+    @keyframes imageShine {
+      0% { left: -150%; }
+      15%, 100% { left: 150%; }
+    }
+
+    .profile-img {
+      width: 100%; height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #fff;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      color: var(--text-color);
+      font-size: 24px;
+      font-weight: 800;
+      margin: 0 0 5px 0;
+      text-shadow: 1px 1px 2px rgba(255,255,255,0.5);
+      transform: translateZ(30px);
+    }
+
+    /* تنسيق الوصف أسفل الاسم */
+    .sub-title {
+      font-size: 15px;
+      color: #7D6356;
+      margin: 0 0 20px 0;
+      font-weight: 600;
+      display: block;
+      transform: translateZ(25px);
+    }
+
+    .cyber-btn {
+      background: var(--btn-bg);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      margin: 12px 0;
+      padding: 14px 20px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      cursor: pointer;
+      overflow: hidden;
+      transform: translateZ(15px);
+      transition: all 0.3s ease;
+      justify-content: flex-end;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+      
+      /* حركة Bounce خفيفة عند أول فتح الصفحة */
+      opacity: 0;
+      animation: bounceIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    /* تايمر تأخير تتابع الظهور للأزرار ليعطي تأثير حركي أنيق */
+    .cyber-btn:nth-child(5) { animation-delay: 0.1s; }
+    .cyber-btn:nth-child(6) { animation-delay: 0.2s; }
+    .cyber-btn:nth-child(7) { animation-delay: 0.3s; }
+    .cyber-btn:nth-child(8) { animation-delay: 0.4s; }
+    .cyber-btn:nth-child(9) { animation-delay: 0.5s; }
+    .cyber-btn:nth-child(10) { animation-delay: 0.6s; }
+
+    @keyframes bounceIn {
+      0% {
+        opacity: 0;
+        transform: translateZ(15px) translateY(30px) scale(0.9);
+      }
+      70% {
+        transform: translateZ(15px) translateY(-5px) scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: translateZ(15px) translateY(0) scale(1);
+      }
+    }
+
+    .cyber-btn a {
+      text-decoration: none;
+      color: var(--text-color);
+      font-size: 16px;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .btn-icon {
+      font-size: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      transition: transform 0.3s ease;
+    }
+
+    .cyber-btn img {
+      width: 26px; height: 26px;
+      object-fit: contain;
+      transition: transform 0.3s ease;
+    }
+
+    .cyber-btn::after {
+      content: ''; position: absolute; inset: 0;
+      border-radius: 20px; padding: 2px;
+      background: linear-gradient(90deg, transparent, transparent);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude;
+      pointer-events: none; transition: all 0.3s;
+    }
+
+    @media (hover: hover) {
+      .cyber-btn:hover {
+        transform: translateZ(35px) scale(1.03) !important;
+        background: rgba(255, 255, 255, 0.95);
+        box-shadow: 0 5px 15px rgba(255, 182, 193, 0.4);
+      }
+      .cyber-btn:hover img, .cyber-btn:hover .btn-icon { transform: scale(1.1); }
+      .c-v1:hover::after { background: linear-gradient(90deg, #81D4FA, #F48FB1); }
+      .whatsapp:hover::after { background: linear-gradient(90deg, #A5D6A7, #81C784); }
+      .facebook:hover::after { background: linear-gradient(90deg, #90CAF9, #64B5F6); }
+      .instagram:hover::after { background: linear-gradient(90deg, #F48FB1, #FFAB91); }
+      .snapchat:hover::after { background: linear-gradient(90deg, #FFF59D, #FFF176); }
+      .tiktok:hover::after { background: linear-gradient(90deg, #EEEEEE, #BDBDBD); }
+    }
+
+    @media (max-width: 600px) {
+      .nexus-box-wrapper {
+        transition: transform 0.05s ease-out;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- كانفاس الخلفية الخارجية بالكامل تملأ شاشة الكمبيوتر -->
+  <canvas id="canvas-objects"></canvas>
+
+  <div class="nexus-box-wrapper" id="tilt-card">
+    <div class="nexus-panel">
+      
+      <!-- كانفاس التساقط الداخلي اللطيف (الجسيمات وبتلات الورد) -->
+      <canvas id="canvas-inner-particles"></canvas>
+      
+      <div class="avatar-wrapper">
+        <img src="https://i.ibb.co/Z1c62K8Z/IMG-20260711-013838-405.jpg" alt="Mai Emad" class="profile-img">
+      </div>
+      
+      <h2>🌸 Maii Emad 💖</h2>
+      <span class="sub-title">Welcome to my profile ✨</span>
+
+      <!-- حفظ الرقم -->
+      <div class="cyber-btn c-v1" onclick="downloadVCard()">
+        <a href="javascript:void(0)">Save my number 💕</a>
+        <span class="btn-icon">👤</span>
+      </div>
+
+      <!-- واتساب -->
+      <div class="cyber-btn whatsapp" onclick="window.open('https://wa.me/201019862598','_blank')">
+        <a href="javascript:void(0)">Whatsapp 💬</a>
+        <img src="https://img.icons8.com/plasticine/100/whatsapp.png" alt="واتساب">
+      </div>
+
+      <!-- فيسبوك -->
+      <div class="cyber-btn facebook" onclick="window.open('https://www.facebook.com/maii.emad.903898','_blank')">
+        <a href="javascript:void(0)">Facebook 👍</a>
+        <img src="https://img.icons8.com/plasticine/100/facebook-new.png" alt="فيسبوك">
+      </div>
+
+      <!-- إنستجرام -->
+      <div class="cyber-btn instagram" onclick="window.open('https://www.instagram.com/mai_3mad19?igsh=MXB3cWc3Z2t4dzBnbQ==','_blank')">
+        <a href="javascript:void(0)">Instagram 📸</a>
+        <img src="https://img.icons8.com/plasticine/100/instagram-new.png" alt="انستجرام">
+      </div>
+
+      <!-- سناب شات -->
+      <div class="cyber-btn snapchat" onclick="window.open('https://www.snapchat.com/add/mai.3mad19','_blank')">
+        <a href="javascript:void(0)">Snapchat 👻</a>
+        <img src="https://img.icons8.com/plasticine/100/snapchat.png" alt="سناب شات">
+      </div>
+
+      <!-- تيك توك -->
+      <div class="cyber-btn tiktok" onclick="window.open('https://vm.tiktok.com/ZS9MmVsmQE9rm-bWHHk/','_blank')">
+        <a href="javascript:void(0)">TikTok 🎵</a>
+        <img src="https://img.icons8.com/plasticine/100/tiktok.png" alt="تيك توك">
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function downloadVCard() {
+      const vcardData = 
+        "BEGIN:VCARD\n" +
+        "VERSION:3.0\n" +
+        "FN:Maii Emad 🌸\n" +
+        "TEL;TYPE=CELL:01019862598\n" +
+        "END:VCARD";
+      
+      const blob = new Blob([vcardData], { type: "text/vcard;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "Maii_Emad.vcf";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // --- تأثير الإمالة ثلاثية الأبعاد (جيروسكوب + ماوس) ---
+    const card = document.getElementById('tilt-card');
+    let currentRotateX = 0;
+    let currentRotateY = 0;
+    let targetRotateX = 0;
+    let targetRotateY = 0;
+    let isGyroActive = false;
+    let gyroRequestPending = false;
+
+    document.addEventListener('mousemove', (e) => {
+      if (isGyroActive) return; 
+      const xAxis = (window.innerWidth / 2 - e.pageX) / 20; 
+      const yAxis = (window.innerHeight / 2 - e.pageY) / 20;
+      targetRotateY = xAxis;
+      targetRotateX = -yAxis;
+    });
+
+    document.addEventListener('mouseleave', () => {
+      if (isGyroActive) return;
+      targetRotateX = 0;
+      targetRotateY = 0;
+      card.style.transition = "transform 0.6s ease-out";
+    });
+
+    card.addEventListener('mouseenter', () => {
+      if (isGyroActive) return;
+      card.style.transition = "none";
+    });
+
+    function handleOrientation(e) {
+      if (e.gamma === null || e.beta === null) return;
+      isGyroActive = true;
+      const betaBase = 65; 
+      
+      targetRotateY = (e.gamma) / 1.5;   
+      targetRotateX = (e.beta - betaBase) / 1.5; 
+
+      const maxTilt = 15;
+      targetRotateY = Math.max(-maxTilt, Math.min(maxTilt, targetRotateY));
+      targetRotateX = Math.max(-maxTilt, Math.min(maxTilt, targetRotateX));
+    }
+
+    function requestGyroPermission() {
+      if (gyroRequestPending) return;
+      gyroRequestPending = true;
+
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission()
+          .then(permissionState => {
+            if (permissionState === 'granted') {
+              window.addEventListener('deviceorientation', handleOrientation, { passive: true });
+            }
+          })
+          .catch(console.error);
+      } else {
+        window.addEventListener('deviceorientation', handleOrientation, { passive: true });
+      }
+    }
+
+    document.body.addEventListener('touchstart', requestGyroPermission, { once: true });
+
+    function updateTilt() {
+      currentRotateX += (targetRotateX - currentRotateX) * 0.1; 
+      currentRotateY += (targetRotateY - currentRotateY) * 0.1;
+      
+      card.style.transform = `rotateY(${currentRotateY}deg) rotateX(${currentRotateX}deg)`;
+      requestAnimationFrame(updateTilt);
+    }
+    updateTilt();
+
+    // --- تأثير الخلفية الخارجية بالكامل (يتساقط إلى أسفل الشاشة تماماً ومناسب للكمبيوتر) ---
+    const canvasOut = document.getElementById('canvas-objects');
+    const ctxOut = canvasOut.getContext('2d');
+    let outObjects = [];
+    const numOut = 40; // زيادة العدد لتغطية شاشات الكمبيوتر الكبيرة بشكل متناسق
+    const emojis = ['💖', '🌸', '🌹', '🦋', '✨', '🤍'];
+
+    function resizeOuterCanvas() {
+      canvasOut.width = window.innerWidth;
+      canvasOut.height = window.innerHeight;
+    }
+    resizeOuterCanvas();
+
+    window.addEventListener('resize', () => {
+      resizeOuterCanvas();
+      resizeInnerCanvas();
+    });
+
+    class OutObject {
+      constructor() { this.init(true); }
+      init(firstTime = false) {
+        this.x = Math.random() * canvasOut.width;
+        // عند أول تشغيل يتم التوزيع عشوائياً بكامل الشاشة، ثم يتساقط من الأعلى
+        this.y = firstTime ? Math.random() * canvasOut.height : -30;
+        this.size = Math.random() * 16 + 14;
+        this.speedY = Math.random() * 0.7 + 0.4; // سرعة تساقط هادئة ومتناسقة للكمبيوتر
+        this.speedX = Math.random() * 0.4 - 0.2;
+        this.emoji = emojis[Math.floor(Math.random() * emojis.length)];
+        this.opacity = Math.random() * 0.35 + 0.15;
+        this.rot = Math.random() * Math.PI * 2;
+        this.rotSpeed = Math.random() * 0.015 - 0.007;
+      }
+      update() {
+        this.y += this.speedY; 
+        this.x += this.speedX + Math.sin(this.y / 30) * 0.1; 
+        this.rot += this.rotSpeed;
+        
+        // يعاد تهيئته فقط عند تجاوز أسفل الشاشة بالكامل للكمبيوتر
+        if (this.y > canvasOut.height + 20) { 
+          this.init(false); 
+        }
+      }
+      draw() {
+        ctxOut.save(); 
+        ctxOut.globalAlpha = this.opacity;
+        ctxOut.font = `${this.size}px serif`; 
+        ctxOut.translate(this.x, this.y);
+        ctxOut.rotate(this.rot); 
+        ctxOut.fillText(this.emoji, 0, 0); 
+        ctxOut.restore();
+      }
+    }
+
+    // --- تأثير الكانفاس الداخلي (تساقط جزيئات مضيئة + بتلات ورد ببطء داخل المربع) ---
+    const canvasIn = document.getElementById('canvas-inner-particles');
+    const ctxIn = canvasIn.getContext('2d');
+    let innerParticles = [];
+    const numIn = 25; 
+
+    function resizeInnerCanvas() {
+      const panel = canvasIn.parentElement;
+      canvasIn.width = panel.clientWidth;
+      canvasIn.height = panel.clientHeight;
+    }
+    
+    resizeInnerCanvas();
+    setTimeout(resizeInnerCanvas, 200);
+
+    class InnerParticle {
+      constructor() { this.init(true); }
+      init(firstTime = false) {
+        this.x = Math.random() * canvasIn.width;
+        this.y = firstTime ? Math.random() * canvasIn.height : -10;
+        this.isRosePetal = Math.random() > 0.4; 
+        
+        if (this.isRosePetal) {
+          this.size = Math.random() * 8 + 8; 
+          this.speedY = Math.random() * 0.4 + 0.2; 
+          this.speedX = Math.random() * 0.4 - 0.2; 
+          this.rot = Math.random() * Math.PI * 2;
+          this.rotSpeed = Math.random() * 0.015 - 0.007;
+          this.opacity = Math.random() * 0.5 + 0.3;
+        } else {
+          this.size = Math.random() * 2.5 + 1; 
+          this.speedY = Math.random() * 0.5 + 0.3; 
+          this.speedX = Math.random() * 0.2 - 0.1;
+          this.color = Math.random() > 0.5 ? 'rgba(255, 182, 193, 0.6)' : 'rgba(255, 255, 255, 0.8)';
+          this.flashSpeed = Math.random() * 0.02 + 0.01;
+          this.flash = Math.random();
+        }
+      }
+      update() {
+        this.y += this.speedY;
+        this.x += this.speedX + Math.sin(this.y / 20) * 0.15; 
+        
+        if (this.isRosePetal) {
+          this.rot += this.rotSpeed;
+        } else {
+          this.flash += this.flashSpeed;
+        }
+        
+        if (this.y > canvasIn.height + 10) { 
+          this.init(false); 
+        }
+      }
+      draw() {
+        ctxIn.save();
+        if (this.isRosePetal) {
+          ctxIn.globalAlpha = this.opacity;
+          ctxIn.font = `${this.size}px serif`;
+          ctxIn.translate(this.x, this.y);
+          ctxIn.rotate(this.rot);
+          ctxIn.fillText('🌸', 0, 0);
+        } else {
+          ctxIn.globalAlpha = Math.abs(Math.sin(this.flash));
+          ctxIn.fillStyle = this.color;
+          ctxIn.shadowBlur = 5;
+          ctxIn.shadowColor = '#FFB6C1';
+          ctxIn.beginPath();
+          ctxIn.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctxIn.fill();
+        }
+        ctxIn.restore();
+      }
+    }
+
+    function init() {
+      for (let i = 0; i < numOut; i++) outObjects.push(new OutObject());
+      for (let i = 0; i < numIn; i++) innerParticles.push(new InnerParticle());
+    }
+
+    function animate() {
+      ctxOut.clearRect(0, 0, canvasOut.width, canvasOut.height);
+      for (let i = 0; i < outObjects.length; i++) {
+        outObjects[i].update();
+        outObjects[i].draw();
+      }
+
+      ctxIn.clearRect(0, 0, canvasIn.width, canvasIn.height);
+      for (let i = 0; i < innerParticles.length; i++) {
+        innerParticles[i].update();
+        innerParticles[i].draw();
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    init();
+    animate();
+  </script>
+
+</body>
+</html>
